@@ -1,0 +1,118 @@
+---
+import { render } from 'astro:content';
+import {
+  LANG_META,
+  articlePath,
+  articlesPath,
+  t,
+  type Lang,
+} from '../../lib/i18n';
+import { formatDate, postSlug, readingMinutes, type Post } from '../../lib/posts';
+import PostCard from '../PostCard.astro';
+import AdSlot from '../AdSlot.astro';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+  related: Post[];
+  translations: Post[];
+}
+
+const { post, lang, related, translations } = Astro.props;
+const data = post.data;
+const strings = t(lang);
+const { Content } = await render(post);
+const outrasLinguas = translations.filter((item) => item.data.lang !== lang);
+---
+
+<article class="pb-16">
+  <header class="container-page pt-10 md:pt-14">
+    <nav class="text-[10px] uppercase tracking-[0.16em] text-muted" aria-label={strings.articles}>
+      <a class="hover:text-terra" href={articlesPath(lang)}>{strings.articles}</a>
+      <span class="px-2">/</span>
+      <span class="text-pine">{data.category}</span>
+    </nav>
+
+    <div class="mt-6 max-w-4xl">
+      <p class="kicker">{data.category}</p>
+      <h1 class="display mt-3 text-4xl leading-[1.02] text-pine md:text-6xl">{data.title}</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink/70">{data.description}</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+        <span>{strings.published} {formatDate(data.pubDate, lang)}</span>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes(post)} {strings.minutes}</span>
+        <span aria-hidden="true">·</span>
+        <span>{data.author}</span>
+      </div>
+    </div>
+  </header>
+
+  <figure class="container-page mt-9 md:mt-12">
+    <div class="overflow-hidden bg-mist">
+      <img
+        src={data.cover}
+        alt={data.coverAlt}
+        class="aspect-[16/9] w-full object-cover"
+        fetchpriority="high"
+      />
+    </div>
+  </figure>
+
+  <div class="container-page mt-10 grid gap-12 md:mt-14 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div class="prose-editorial max-w-3xl">
+      <Content />
+    </div>
+
+    <aside class="space-y-8 lg:pt-1">
+      {data.sources.length > 0 && (
+        <div class="border-t border-ink/10 pt-5">
+          <p class="kicker">{strings.sources}</p>
+          <ul class="mt-4 space-y-3 text-sm">
+            {data.sources.map((source) => (
+              <li>
+                <a class="link-underline text-ink" href={source.url} target="_blank" rel="noopener">
+                  {source.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {outrasLinguas.length > 0 && (
+        <div class="border-t border-ink/10 pt-5">
+          <p class="kicker">{strings.translationNote}</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            {outrasLinguas.map((item) => (
+              <li>
+                <a
+                  class="link-underline text-ink"
+                  href={articlePath(item.data.lang as Lang, postSlug(item))}
+                  hreflang={LANG_META[item.data.lang as Lang].htmlLang}
+                >
+                  {LANG_META[item.data.lang as Lang].label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <AdSlot slot="article-sidebar" />
+    </aside>
+  </div>
+</article>
+
+{related.length > 0 && (
+  <section class="container-page border-t border-ink/10 py-14 md:py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="display text-3xl text-pine md:text-4xl">{strings.related}</h2>
+      <a class="link-underline text-[11px] uppercase tracking-[0.14em] text-pine" href={articlesPath(lang)}>
+        {strings.backToArticles} →
+      </a>
+    </div>
+    <div class="mt-9 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+      {related.map((item) => <PostCard post={item} lang={lang} />)}
+    </div>
+  </section>
+)}

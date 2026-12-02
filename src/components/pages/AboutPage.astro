@@ -1,0 +1,58 @@
+---
+import { t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const strings = t(lang);
+---
+
+<section class="container-page py-14 md:py-20">
+  <div class="grid gap-12 md:grid-cols-[1.08fr_1fr] md:items-start">
+    <div>
+      <p class="kicker">{strings.aboutKicker}</p>
+      <h1 class="display mt-4 text-5xl leading-[1.02] text-pine md:text-6xl">{strings.aboutTitle}</h1>
+      <p class="mt-6 max-w-xl text-xl leading-relaxed text-ink/75">{strings.aboutLead}</p>
+      <div class="prose-editorial mt-8 max-w-xl">
+        <p>{strings.aboutBody1}</p>
+        <p>{strings.aboutBody2}</p>
+      </div>
+      <a
+        class="btn-primary mt-8"
+        href="https://github.com/Blogs-Do-Compadre-Boinas"
+        target="_blank"
+        rel="noopener"
+      >
+        {strings.contact} ↗
+      </a>
+    </div>
+
+    <figure class="md:pt-3">
+      <img
+        src="/media/2026/12/futuro-capa.webp"
+        alt=""
+        class="aspect-[4/5] w-full object-cover"
+      />
+    </figure>
+  </div>
+
+  <div class="mt-20 border-t border-ink/10 pt-10">
+    <h2 class="display text-3xl text-pine md:text-4xl">{strings.valuesTitle}</h2>
+    <div class="mt-8 grid gap-8 sm:grid-cols-3">
+      <div>
+        <p class="display text-2xl text-pine">{strings.value1Title}</p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{strings.value1Text}</p>
+      </div>
+      <div>
+        <p class="display text-2xl text-pine">{strings.value2Title}</p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{strings.value2Text}</p>
+      </div>
+      <div>
+        <p class="display text-2xl text-pine">{strings.value3Title}</p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{strings.value3Text}</p>
+      </div>
+    </div>
+  </div>
+</section>

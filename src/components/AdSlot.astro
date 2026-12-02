@@ -1,0 +1,10 @@
+---
+interface Props {
+  slot?: string;
+}
+
+const { slot = 'default' } = Astro.props;
+---
+
+<!-- Publicidade desactivada nesta fase. O espaco existe para o plano de medios. -->
+<aside class="ad-slot" data-ad-slot={slot} aria-hidden="true"></aside>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutPage from '../../components/pages/AboutPage.astro';
+import { DEFAULT_LANG, LANGS, aboutPath, t, type Lang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => ({
+    params: { lang },
+  }));
+}
+
+const lang = Astro.params.lang as Lang;
+const strings = t(lang);
+const languageLinks = {
+  pt: aboutPath('pt'),
+  en: aboutPath('en'),
+  de: aboutPath('de'),
+  nl: aboutPath('nl'),
+  es: aboutPath('es'),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${strings.about} — Futuro Próximo`}
+  description={strings.aboutLead}
+  languageLinks={languageLinks}
+>
+  <AboutPage lang={lang} />
+</BaseLayout>

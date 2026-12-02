@@ -1,0 +1,32 @@
+---
+import { t, type Lang } from '../../lib/i18n';
+import type { Post } from '../../lib/posts';
+import PostCard from '../PostCard.astro';
+import AdSlot from '../AdSlot.astro';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+}
+
+const { lang, posts } = Astro.props;
+const strings = t(lang);
+---
+
+<section class="container-page pb-10 pt-12 md:pt-16">
+  <p class="kicker">{strings.archiveKicker}</p>
+  <h1 class="display mt-3 text-5xl leading-[1.02] text-pine md:text-6xl">{strings.archiveTitle}</h1>
+  <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">{strings.archiveIntro}</p>
+</section>
+
+<section class="container-page pb-20">
+  {posts.length > 0 ? (
+    <div class="grid gap-12 border-t border-ink/10 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => <PostCard post={post} lang={lang} />)}
+    </div>
+  ) : (
+    <p class="border-t border-ink/10 pt-10 text-sm text-muted">{strings.noPosts}</p>
+  )}
+</section>
+
+<AdSlot slot="archive" />

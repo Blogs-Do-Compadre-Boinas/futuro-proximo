@@ -1,0 +1,55 @@
+---
+import { LANGS, LANG_META, aboutPath, articlesPath, homePath, t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const strings = t(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-ink/10 bg-paper">
+  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <p class="display text-2xl text-pine">Futuro Próximo</p>
+      <p class="mt-3 max-w-sm text-sm leading-relaxed text-muted">{strings.tagline}</p>
+      <p class="mt-5 text-xs text-muted">{strings.brandNote}</p>
+    </div>
+
+    <div>
+      <p class="kicker">{strings.explore}</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="link-underline text-ink" href={homePath(lang)}>{strings.home}</a></li>
+        <li><a class="link-underline text-ink" href={articlesPath(lang)}>{strings.articles}</a></li>
+        <li><a class="link-underline text-ink" href={aboutPath(lang)}>{strings.about}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="kicker">{strings.language}</p>
+      <ul class="mt-4 grid grid-cols-2 gap-2 text-sm">
+        {LANGS.map((l) => (
+          <li>
+            <a class="link-underline text-ink" href={homePath(l)}>{LANG_META[l].label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-ink/10">
+    <div class="container-page flex flex-col gap-2 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Futuro Próximo · Compadre Boinas</p>
+      <a
+        href="https://github.com/Blogs-Do-Compadre-Boinas"
+        target="_blank"
+        rel="noopener"
+        class="link-underline"
+      >
+        GitHub
+      </a>
+    </div>
+  </div>
+</footer>

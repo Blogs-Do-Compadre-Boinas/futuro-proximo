@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticlePage from '../../../components/pages/ArticlePage.astro';
+import {
+  DEFAULT_LANG,
+  LANGS,
+  LANG_META,
+  articlePath,
+  t,
+  type Lang,
+} from '../../../lib/i18n';
+import { getPosts, getTranslations, postSlug, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const pages: { params: { lang: string; slug: string }; props: { post: Post } }[] = [];
+  for (const lang of LANGS.filter((item) => item !== DEFAULT_LANG)) {
+    const posts = await getPosts(lang);
+    for (const post of posts) {
+      pages.push({ params: { lang, slug: postSlug(post) }, props: { post } });
+    }
+  }
+  return pages;
+}
+
+const { post } = Astro.props as { post: Post };
+const lang = post.data.lang as Lang;
+const strings = t(lang);
+const posts = await getPosts(lang);
+const related = posts.filter((item) => item.id !== post.id).slice(0, 3);
+const translations = await getTranslations(post.data.translationKey);
+
+const languageLinks: Partial<Record<Lang, string>> = {};
+for (const translation of translations) {
+  const code = translation.data.lang as Lang;
+  languageLinks[code] = articlePath(code, postSlug(translation));
+}
+
+const alternates = translations.map((translation) => ({
+  lang: LANG_META[translation.data.lang as Lang].htmlLang,
+  href: articlePath(translation.data.lang as Lang, postSlug(translation)),
+}));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} — Futuro Próximo`}
+  description={post.data.description}
+  image={post.data.cover}
+  type="article"
+  publishedTime={post.data.pubDate}
+  modifiedTime={post.data.updatedDate}
+  languageLinks={languageLinks}
+  alternates={alternates}
+>
+  <ArticlePage post={post} lang={lang} related={related} translations={translations} />
+</BaseLayout>

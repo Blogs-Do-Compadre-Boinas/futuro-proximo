@@ -1,0 +1,80 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  lang: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  alternates?: { lang: string; href: string }[];
+}
+
+const {
+  title,
+  description,
+  lang,
+  image = '/media/2026/12/futuro-capa.webp',
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  alternates = [],
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://futuro-proximo.pages.dev');
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = new URL(image, site);
+const siteName = 'Futuro Próximo';
+
+const jsonLd =
+  type === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: title,
+        description,
+        image: [ogImage.href],
+        datePublished: publishedTime?.toISOString(),
+        dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
+        inLanguage: lang,
+        author: { '@type': 'Organization', name: 'Futuro Próximo' },
+        publisher: { '@type': 'Organization', name: 'Compadre Boinas' },
+        mainEntityOfPage: canonical.href,
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: siteName,
+        url: site.href,
+        description,
+        inLanguage: lang,
+        publisher: { '@type': 'Organization', name: 'Compadre Boinas' },
+      };
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content="#0e2233" />
+<link rel="canonical" href={canonical.href} />
+
+{alternates.map((alternate) => (
+  <link rel="alternate" hreflang={alternate.lang} href={new URL(alternate.href, site).href} />
+))}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, site).href} />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical.href} />
+<meta property="og:image" content={ogImage.href} />
+<meta property="og:locale" content={lang.replace('-', '_')} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage.href} />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

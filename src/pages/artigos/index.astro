@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchivePage from '../../components/pages/ArchivePage.astro';
+import { getPosts } from '../../lib/posts';
+import { articlesPath, t } from '../../lib/i18n';
+
+const lang = 'pt' as const;
+const posts = await getPosts(lang);
+const strings = t(lang);
+const languageLinks = {
+  pt: articlesPath('pt'),
+  en: articlesPath('en'),
+  de: articlesPath('de'),
+  nl: articlesPath('nl'),
+  es: articlesPath('es'),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${strings.archiveTitle} — Futuro Próximo`}
+  description={strings.archiveIntro}
+  languageLinks={languageLinks}
+>
+  <ArchivePage lang={lang} posts={posts} />
+</BaseLayout>

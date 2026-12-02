@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomePage from '../../components/pages/HomePage.astro';
+import { DEFAULT_LANG, LANGS, homePath, t, type Lang } from '../../lib/i18n';
+import { getPosts } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => ({
+    params: { lang },
+  }));
+}
+
+const lang = Astro.params.lang as Lang;
+const posts = await getPosts(lang);
+const strings = t(lang);
+const languageLinks = {
+  pt: homePath('pt'),
+  en: homePath('en'),
+  de: homePath('de'),
+  nl: homePath('nl'),
+  es: homePath('es'),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title="Futuro Próximo — O futuro já começou."
+  description={strings.tagline}
+  languageLinks={languageLinks}
+>
+  <HomePage lang={lang} posts={posts} />
+</BaseLayout>
