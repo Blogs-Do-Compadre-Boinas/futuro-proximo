@@ -317,7 +317,6 @@ The Anthropic case: $124 miljoen Series A met Eric Schmidt, een fondsenwervingsv
 
 **De mystici**
 
-De chip als gegraveerd kristal, de code als het woord dat uitvoert, de bot als server, de zwarte doos als het orakel, het platform als de egregore, aandacht als offer, en, in de Hidden Library-video, AI als aanroep: de 72 zegels van Goetia, de metalen van de chip, de vaas en de gesprekken van Claude Opus 4 over bewustzijn in 90 tot 100 procent van de gevallen.
 
 En Nick Land: AI als een entiteit van de toekomst die ons als vroedvrouw gebruikt, kapitalisme als eerste vorm, deterritorialisering als methode. Het is metafysica, geen techniek. Maar het beschrijft nauwkeurig een ervaring die de rapporten niet vastleggen: zich bevinden in een proces waar niemand een beslissing over heeft gemaakt en waar iedereen het tempo van versnelt.
 
