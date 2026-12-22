@@ -112,17 +112,26 @@ body {
 }
 
 .prose-editorial {
-  font-size: 1.06rem;
-  line-height: 1.8;
+  max-width: 66ch;
+  margin-inline: auto;
+  font-size: clamp(1.0625rem, 0.5vw + 0.92rem, 1.1875rem);
+  line-height: 1.7;
   color: #26332f;
 }
 
 .prose-editorial > * + * {
-  margin-top: 1.4em;
+  margin-top: 1.15em;
 }
 
 .prose-editorial p {
   margin: 0;
+  text-wrap: pretty;
+}
+
+.prose-editorial > p:first-of-type {
+  font-size: 1.1em;
+  line-height: 1.6;
+  color: var(--color-pine);
 }
 
 .prose-editorial h2 {
@@ -130,8 +139,12 @@ body {
   font-size: clamp(1.55rem, 3vw, 2.1rem);
   line-height: 1.15;
   color: var(--color-pine);
-  margin-top: 2.2em;
-  letter-spacing: -0.01em;
+  margin-top: 2.8em;
+  padding-top: 1.05em;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  scroll-margin-top: 5rem;
 }
 
 .prose-editorial h3 {
@@ -139,7 +152,8 @@ body {
   font-size: clamp(1.25rem, 2.4vw, 1.55rem);
   line-height: 1.2;
   color: var(--color-pine);
-  margin-top: 1.8em;
+  margin-top: 2em;
+  text-wrap: balance;
 }
 
 .prose-editorial a {
@@ -170,7 +184,11 @@ body {
 }
 
 .prose-editorial li {
-  margin-top: 0.45em;
+  margin-top: 0.5em;
+}
+
+.prose-editorial li::marker {
+  color: var(--color-terra);
 }
 
 .prose-editorial img {
@@ -179,15 +197,66 @@ body {
   border-radius: 2px;
 }
 
+.prose-editorial .video-artigo {
+  margin: 2em 0;
+}
+
+.prose-editorial .video-artigo video,
+.prose-editorial video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: #000;
+}
+
+.prose-editorial .video-artigo-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #000;
+}
+
+.prose-editorial .video-artigo-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.prose-editorial .video-artigo figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
 .prose-editorial figure {
-  margin: 2.2em 0;
+  margin: 2.4em 0;
 }
 
 .prose-editorial figcaption {
-  margin-top: 0.65rem;
-  font-size: 0.82rem;
+  max-width: 62ch;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--color-muted);
+  text-align: left;
+}
+
+.prose-editorial table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.prose-editorial th,
+.prose-editorial td {
+  padding: 0.55em 0.7em;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  text-align: left;
 }
 
 .prose-editorial hr {

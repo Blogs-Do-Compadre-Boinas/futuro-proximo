@@ -1,0 +1,489 @@
+---
+import type { FaixaMusica } from '../data/playlist';
+
+interface Props {
+  faixas: FaixaMusica[];
+  blog?: string;
+  nome?: string;
+  cor1?: string;
+  cor2?: string;
+}
+
+const { faixas = [], blog = 'blog', nome = 'Rádio', cor1 = '#22d3ee', cor2 = '#a855f7' } = Astro.props;
+---
+
+{faixas.length > 0 && (
+  <div
+    class="cb-player"
+    id="cb-player"
+    data-blog={blog}
+    data-faixas={JSON.stringify(faixas)}
+    data-tocando="0"
+    style={`--cb-a:${cor1};--cb-b:${cor2}`}
+  >
+    <div class="cb-player-painel" id="cb-player-painel" hidden>
+      <div class="cb-player-topo">
+        <span class="cb-player-radio">{nome} · rádio</span>
+        <button type="button" class="cb-player-fechar" id="cb-player-fechar" aria-label="Fechar lista">×</button>
+      </div>
+      <div class="cb-player-agora">
+        <strong id="cb-player-titulo">—</strong>
+        <span id="cb-player-artista"></span>
+      </div>
+      <div class="cb-player-progresso"><span class="cb-player-barra" id="cb-player-barra"></span></div>
+      <div class="cb-player-tempos"><span id="cb-player-atual">0:00</span><span id="cb-player-total">0:00</span></div>
+      <div class="cb-player-controlos">
+        <button type="button" class="cb-player-ctrl" id="cb-player-anterior" aria-label="Música anterior">⏮</button>
+        <button type="button" class="cb-player-ctrl cb-player-ctrl-play" id="cb-player-play-painel" aria-label="Tocar ou pausar">▶</button>
+        <button type="button" class="cb-player-ctrl" id="cb-player-seguinte" aria-label="Música seguinte">⏭</button>
+      </div>
+      <ol class="cb-player-lista" id="cb-player-lista"></ol>
+    </div>
+    <div class="cb-player-orbita">
+      <span class="cb-player-halo" aria-hidden="true"><span class="cb-player-anel"></span></span>
+      <span class="cb-player-halo cb-player-halo-2" aria-hidden="true"><span class="cb-player-anel"></span></span>
+      <button type="button" class="cb-player-botao" id="cb-player-toggle" aria-label="Tocar ou pausar música">
+        <span class="cb-player-icon" id="cb-player-icon">▶</span>
+      </button>
+      <button type="button" class="cb-player-lista-btn" id="cb-player-abrir" aria-label="Abrir lista de músicas" title="Lista de músicas">≡</button>
+    </div>
+    <span class="cb-player-dica" id="cb-player-dica">Toca para ouvir</span>
+  </div>
+)}
+
+<audio id="cb-player-audio" preload="auto" autoplay playsinline></audio>
+
+<script>
+  (() => {
+    const raiz = document.getElementById('cb-player');
+    if (!raiz) return;
+    const audio = document.getElementById('cb-player-audio');
+    if (!audio) return;
+    let faixas = [];
+    try { faixas = JSON.parse(raiz.dataset.faixas || '[]'); } catch { faixas = []; }
+    if (!faixas.length) return;
+    const blog = raiz.dataset.blog || 'blog';
+    const K_ATIVA = 'cb-musica:' + blog + ':ativa';
+    const K_FAIXA = 'cb-musica:' + blog + ':faixa';
+    const K_TEMPO = 'cb-musica:' + blog + ':tempo';
+    const el = (id) => document.getElementById(id);
+    const fmt = (s) => {
+      const n = Math.max(0, Math.floor(Number(s) || 0));
+      return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    };
+    let indice = 0;
+    try { indice = Math.min(Math.max(0, Number(sessionStorage.getItem(K_FAIXA)) || 0), faixas.length - 1); } catch { indice = 0; }
+    let tempoGuardado = 0;
+    try { tempoGuardado = Number(sessionStorage.getItem(K_TEMPO)) || 0; } catch { tempoGuardado = 0; }
+    let ultimoSave = 0;
+
+    function pintarEstado() {
+      const aTocar = !audio.paused && !audio.ended;
+      raiz.dataset.tocando = aTocar ? '1' : '0';
+      const icone = el('cb-player-icon');
+      if (icone) icone.textContent = aTocar ? '❚❚' : '▶';
+      const playP = el('cb-player-play-painel');
+      if (playP) playP.textContent = aTocar ? '❚❚' : '▶';
+    }
+
+    function pintarLista() {
+      const lista = el('cb-player-lista');
+      if (!lista) return;
+      lista.innerHTML = '';
+      faixas.forEach((f, i) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cb-player-item' + (i === indice ? ' activo' : '');
+        b.innerHTML = '<span class="cb-player-item-num">' + String(i + 1).padStart(2, '0') + '</span>'
+          + '<span class="cb-player-item-txt"><strong></strong><small></small></span>';
+        const forte = b.querySelector('strong');
+        const pequeno = b.querySelector('small');
+        if (forte) forte.textContent = f.titulo || '';
+        if (pequeno) {
+          if (f.artista) pequeno.textContent = f.artista;
+          else pequeno.remove();
+        }
+        b.addEventListener('click', () => { carregar(i, 0); tocar(); });
+        li.appendChild(b);
+        lista.appendChild(li);
+      });
+    }
+
+    function pintarTempos() {
+      const total = Number(audio.duration) || 0;
+      const atual = Number(audio.currentTime) || 0;
+      const barra = el('cb-player-barra');
+      if (barra) barra.style.width = (total > 0 ? Math.min(100, (atual / total) * 100) : 0) + '%';
+      const a = el('cb-player-atual');
+      if (a) a.textContent = fmt(atual);
+      const t = el('cb-player-total');
+      if (t) t.textContent = total > 0 ? fmt(total) : '0:00';
+    }
+
+    function carregar(i, tempo) {
+      indice = ((Number(i) || 0) % faixas.length + faixas.length) % faixas.length;
+      const f = faixas[indice];
+      const titulo = el('cb-player-titulo');
+      if (titulo) titulo.textContent = f.titulo || '';
+      const artista = el('cb-player-artista');
+      if (artista) {
+        artista.textContent = f.artista || '';
+        artista.hidden = !f.artista;
+      }
+      audio.src = f.src;
+      audio.load();
+      try { sessionStorage.setItem(K_FAIXA, String(indice)); } catch { /* opcional */ }
+      pintarLista();
+      pintarTempos();
+      if (tempo && tempo > 0) {
+        audio.addEventListener('loadedmetadata', () => {
+          try { if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(tempo, audio.duration); } catch { /* ignora */ }
+          pintarTempos();
+        }, { once: true });
+      } else {
+        audio.addEventListener('loadedmetadata', pintarTempos, { once: true });
+      }
+    }
+
+    function guardarTempo(forcar) {
+      const agora = Date.now();
+      if (!forcar && agora - ultimoSave < 900) return;
+      ultimoSave = agora;
+      try { sessionStorage.setItem(K_TEMPO, String(audio.currentTime || 0)); } catch { /* opcional */ }
+    }
+
+    function tocar() {
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          try { sessionStorage.setItem(K_ATIVA, '1'); } catch { /* opcional */ }
+          raiz.dataset.activado = '1';
+          pintarEstado();
+        }).catch(() => pintarEstado());
+      }
+    }
+
+    function parar() {
+      audio.pause();
+      try { sessionStorage.setItem(K_ATIVA, '0'); } catch { /* opcional */ }
+      guardarTempo(true);
+      pintarEstado();
+    }
+
+    function alternar() { if (audio.paused) tocar(); else parar(); }
+
+    function abrirPainel(abrir) {
+      const p = el('cb-player-painel');
+      if (!p) return;
+      if (typeof abrir === 'boolean') p.hidden = !abrir;
+      else p.hidden = !p.hidden;
+    }
+
+    audio.addEventListener('play', pintarEstado);
+    audio.addEventListener('pause', pintarEstado);
+    audio.addEventListener('ended', () => { carregar(indice + 1, 0); tocar(); });
+    audio.addEventListener('timeupdate', () => { pintarTempos(); guardarTempo(false); });
+    audio.addEventListener('loadedmetadata', pintarTempos);
+
+    const btnToggle = el('cb-player-toggle');
+    if (btnToggle) btnToggle.addEventListener('click', (ev) => { ev.stopPropagation(); alternar(); });
+    const btnAbrir = el('cb-player-abrir');
+    if (btnAbrir) btnAbrir.addEventListener('click', (ev) => { ev.stopPropagation(); abrirPainel(); });
+    const btnFechar = el('cb-player-fechar');
+    if (btnFechar) btnFechar.addEventListener('click', () => abrirPainel(false));
+    const btnPlay = el('cb-player-play-painel');
+    if (btnPlay) btnPlay.addEventListener('click', alternar);
+    const btnAnt = el('cb-player-anterior');
+    if (btnAnt) btnAnt.addEventListener('click', () => { carregar(indice - 1, 0); tocar(); });
+    const btnSeg = el('cb-player-seguinte');
+    if (btnSeg) btnSeg.addEventListener('click', () => { carregar(indice + 1, 0); tocar(); });
+    document.addEventListener('pointerdown', (ev) => {
+      const p = el('cb-player-painel');
+      if (p && !p.hidden && !raiz.contains(ev.target)) abrirPainel(false);
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') abrirPainel(false); });
+
+    // Arranque em autoplay: tenta tocar logo ao entrar no blog. Se o browser
+    // bloquear o som automatico, o primeiro toque, clique ou tecla em
+    // qualquer lugar comeca a musica.
+    const EVENTOS_GESTO = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];
+    function limpar() {
+      EVENTOS_GESTO.forEach((nome) => document.removeEventListener(nome, desbloquear, true));
+    }
+    function desbloquear(ev) {
+      const dentroDoPlayer = !!(ev && ev.target && ev.target.closest && ev.target.closest('.cb-player'));
+      if (dentroDoPlayer) return;
+      limpar();
+      if (audio.paused) tocar();
+    }
+    EVENTOS_GESTO.forEach((nome) => document.addEventListener(nome, desbloquear, true));
+    function tentarAutoplay() {
+      if (audio.paused) tocar();
+    }
+    carregar(indice, tempoGuardado);
+    pintarEstado();
+    tentarAutoplay();
+    window.addEventListener('load', tentarAutoplay);
+    window.addEventListener('pageshow', tentarAutoplay);
+    audio.addEventListener('playing', () => {
+      limpar();
+      try { sessionStorage.setItem(K_ATIVA, '1'); } catch { /* opcional */ }
+      raiz.dataset.activado = '1';
+      pintarEstado();
+    });
+    window.addEventListener('pagehide', () => guardarTempo(true));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') guardarTempo(true);
+      else tentarAutoplay();
+    });
+  })();
+</script>
+
+<style is:global>
+  .cb-player {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-family: var(--font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+    pointer-events: none;
+  }
+  .cb-player > * { pointer-events: auto; }
+  .cb-player-orbita { position: relative; width: 58px; height: 58px; margin: 16px; }
+  .cb-player-halo {
+    position: absolute;
+    inset: -7px;
+    border-radius: 999px;
+    animation: cb-pulsar 1.7s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .cb-player-halo-2 { inset: -16px; animation-duration: 2.6s; opacity: 0.55; }
+  .cb-player-anel {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: conic-gradient(from 0deg, var(--cb-a), var(--cb-b), #ffffff 42%, var(--cb-a) 68%, var(--cb-b));
+    filter: blur(4px) saturate(1.5);
+    animation: cb-girar 5.5s linear infinite;
+  }
+  .cb-player-halo-2 .cb-player-anel { filter: blur(11px); }
+  .cb-player[data-tocando="1"] .cb-player-halo { animation-duration: 0.85s; }
+  .cb-player[data-tocando="1"] .cb-player-anel { animation-duration: 3.2s; }
+  .cb-player-botao {
+    position: relative;
+    z-index: 2;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: radial-gradient(circle at 35% 28%, #243044, #0a0f1a 70%);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    animation: cb-brilho 1.8s ease-in-out infinite alternate;
+  }
+  .cb-player-botao:hover { transform: scale(1.05); }
+  .cb-player-icon { font-size: 19px; line-height: 1; transform: translateX(1px); }
+  .cb-player[data-tocando="1"] .cb-player-icon { transform: none; font-size: 14px; letter-spacing: -1px; }
+  .cb-player-lista-btn {
+    position: absolute;
+    z-index: 3;
+    right: -8px;
+    top: -8px;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--cb-a);
+    background: #0a0f1a;
+    color: var(--cb-a);
+    font: 700 14px/1 'Segoe UI', Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--cb-a);
+  }
+  .cb-player-lista-btn:hover { color: #fff; background: #111a2b; }
+  .cb-player-dica {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(8, 12, 20, 0.86);
+    border: 1px solid var(--cb-a);
+    border-radius: 999px;
+    padding: 5px 10px;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--cb-a) 65%, transparent);
+    animation: cb-dica 1.6s ease-in-out infinite alternate;
+  }
+  .cb-player[data-activado="1"] .cb-player-dica { display: none; }
+  .cb-player-painel {
+    width: min(300px, calc(100vw - 36px));
+    padding: 12px 13px 11px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--cb-a) 60%, transparent);
+    background: linear-gradient(160deg, rgba(10, 15, 26, 0.96), rgba(14, 10, 28, 0.94));
+    color: #f8fafc;
+    box-shadow:
+      0 0 22px color-mix(in srgb, var(--cb-a) 45%, transparent),
+      0 0 46px color-mix(in srgb, var(--cb-b) 30%, transparent),
+      0 14px 34px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+  }
+  .cb-player-painel[hidden] { display: none !important; }
+  .cb-player-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cb-player-radio {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cb-a);
+    font-weight: 700;
+  }
+  .cb-player-fechar {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .cb-player-agora { margin-top: 7px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cb-player-agora strong {
+    font-size: 14px;
+    line-height: 1.25;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cb-player-agora span { font-size: 11px; color: #a5b4c8; }
+  .cb-player-progresso {
+    margin-top: 9px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .cb-player-barra {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cb-a), var(--cb-b));
+    box-shadow: 0 0 8px var(--cb-a);
+    transition: width 0.2s linear;
+  }
+  .cb-player-tempos {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: #8ea0b8;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cb-player-controlos { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+  .cb-player-ctrl {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .cb-player-ctrl:hover {
+    border-color: var(--cb-a);
+    color: #fff;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cb-a) 55%, transparent);
+  }
+  .cb-player-ctrl-play {
+    width: 42px;
+    height: 42px;
+    border-color: var(--cb-a);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--cb-a) 28%, #0a0f1a), color-mix(in srgb, var(--cb-b) 28%, #0a0f1a));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--cb-a) 55%, transparent);
+    font-size: 15px;
+  }
+  .cb-player-lista {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 190px;
+    overflow: auto;
+  }
+  .cb-player-lista li { margin: 0; }
+  .cb-player-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #cbd5e1;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cb-player-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+  .cb-player-item.activo {
+    background: color-mix(in srgb, var(--cb-a) 16%, transparent);
+    color: #fff;
+    box-shadow: inset 2px 0 0 var(--cb-a);
+  }
+  .cb-player-item-num { flex: 0 0 auto; font-size: 9.5px; color: var(--cb-a); font-variant-numeric: tabular-nums; }
+  .cb-player-item-txt { display: flex; flex-direction: column; min-width: 0; }
+  .cb-player-item-txt strong {
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cb-player-item-txt small {
+    font-size: 10px;
+    color: #8ea0b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @keyframes cb-girar { to { transform: rotate(360deg); } }
+  @keyframes cb-pulsar {
+    from { transform: scale(0.93); opacity: 0.6; }
+    to { transform: scale(1.1); opacity: 1; }
+  }
+  @keyframes cb-brilho {
+    from {
+      box-shadow: 0 0 10px color-mix(in srgb, var(--cb-a) 65%, transparent),
+        0 0 20px color-mix(in srgb, var(--cb-b) 22%, transparent);
+    }
+    to {
+      box-shadow: 0 0 20px var(--cb-a), 0 0 44px color-mix(in srgb, var(--cb-b) 70%, transparent);
+    }
+  }
+  @keyframes cb-dica {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+  @media (max-width: 480px) {
+    .cb-player { right: 12px; bottom: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-player-anel, .cb-player-halo, .cb-player-botao, .cb-player-dica { animation: none; }
+  }
+</style>
