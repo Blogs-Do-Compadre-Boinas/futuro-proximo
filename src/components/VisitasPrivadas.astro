@@ -1,0 +1,523 @@
+---
+interface Props {
+  blog: string;
+  nome: string;
+  cor1?: string;
+  cor2?: string;
+}
+
+const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
+---
+
+<div class="vp-raiz" style={`--vp-c1:${cor1};--vp-c2:${cor2}`} data-blog={blog} data-nome={nome}>
+  <form class="vp-form" id="vp-form" autocomplete="off">
+    <label class="vp-label" for="vp-pass">Password</label>
+    <div class="vp-row">
+      <input
+        class="vp-input"
+        id="vp-pass"
+        name="password"
+        type="password"
+        required
+        placeholder="Escreve a password"
+      />
+      <button class="vp-btn" id="vp-btn" type="submit">Entrar</button>
+    </div>
+    <p class="vp-msg" id="vp-msg" role="alert" aria-live="polite"></p>
+  </form>
+
+  <div class="vp-overlay" id="vp-overlay" hidden>
+    <div class="vp-modal" role="dialog" aria-modal="true" aria-labelledby="vp-titulo">
+      <button type="button" class="vp-fechar" id="vp-fechar" aria-label="Fechar">×</button>
+      <p class="vp-kicker">Visitas do blog</p>
+      <h2 class="vp-titulo" id="vp-titulo">{nome}</h2>
+      <div class="vp-nums">
+        <div class="vp-num">
+          <strong id="vp-total">0</strong>
+          <span>visitas até agora</span>
+        </div>
+        <div class="vp-num">
+          <strong id="vp-hoje">0</strong>
+          <span>hoje</span>
+        </div>
+        <div class="vp-num">
+          <strong id="vp-paises">0</strong>
+          <span>países</span>
+        </div>
+      </div>
+      <div class="vp-mapa" id="vp-mapa"></div>
+      <ul class="vp-lista" id="vp-lista"></ul>
+      <div class="vp-fundo">
+        <p>Contagem sem cookies. O país vem da ligação à Internet (Cloudflare).</p>
+        <button type="button" class="vp-sair" id="vp-sair">Sair</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .vp-raiz {
+    --vp-c1: #39ff14;
+    --vp-c2: #00e5ff;
+    margin-top: 2rem;
+  }
+  .vp-form {
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem 1.25rem 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  }
+  .vp-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b7280;
+    font-weight: 600;
+  }
+  .vp-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .vp-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+    font-size: 1rem;
+    background: #ffffff;
+    color: #111827;
+    outline: none;
+  }
+  .vp-input:focus {
+    border-color: var(--vp-c2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c2) 25%, transparent);
+  }
+  .vp-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 0.65rem 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #0b0f14;
+    background: linear-gradient(135deg, var(--vp-c1), var(--vp-c2));
+  }
+  .vp-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .vp-msg {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    min-height: 1.1rem;
+    color: #b42318;
+  }
+  .vp-msg.ok {
+    color: #067647;
+  }
+
+  .vp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(4, 8, 16, 0.72);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .vp-overlay[hidden] {
+    display: none;
+  }
+  .vp-modal {
+    position: relative;
+    width: min(780px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #0a0f1c;
+    color: #e8eefc;
+    border-radius: 20px;
+    padding: 1.5rem 1.5rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--vp-c2) 45%, transparent);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 0 36px color-mix(in srgb, var(--vp-c2) 35%, transparent),
+      0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .vp-fechar {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: transparent;
+    color: #e8eefc;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .vp-kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--vp-c2);
+    font-weight: 600;
+  }
+  .vp-titulo {
+    margin: 0.15rem 0 1rem;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    color: #ffffff;
+    font-family: Fraunces, Georgia, serif;
+  }
+  .vp-nums {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .vp-num {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 0.7rem 0.8rem;
+  }
+  .vp-num strong {
+    display: block;
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    line-height: 1.1;
+    color: var(--vp-c1);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--vp-c1) 55%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+  .vp-num span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    color: #9fb0c8;
+  }
+  .vp-mapa {
+    height: 320px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    z-index: 1;
+  }
+  .vp-mapa .leaflet-container {
+    background: #0f172a;
+    font-family: inherit;
+  }
+  .vp-mapa .leaflet-control-attribution {
+    background: rgba(10, 15, 28, 0.75);
+    color: #cbd5e1;
+  }
+  .vp-mapa .leaflet-control-attribution a {
+    color: var(--vp-c2);
+  }
+  .vp-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0.85rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.4rem 0.8rem;
+    font-size: 0.88rem;
+  }
+  .vp-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+  }
+  .vp-lista .vp-bandeira {
+    margin-right: 0.35rem;
+  }
+  .vp-lista .vp-n {
+    color: var(--vp-c2);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vp-fundo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.72rem;
+    color: #9fb0c8;
+  }
+  .vp-fundo p {
+    margin: 0;
+  }
+  .vp-sair {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    color: #e8eefc;
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  @media (max-width: 520px) {
+    .vp-mapa {
+      height: 240px;
+    }
+    .vp-fundo {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<script>
+  import paisesGeo from '../data/paises-geo.json';
+
+  const raiz = document.querySelector('.vp-raiz');
+  if (raiz) {
+    const form = document.getElementById('vp-form') as HTMLFormElement | null;
+    const input = document.getElementById('vp-pass') as HTMLInputElement | null;
+    const btn = document.getElementById('vp-btn') as HTMLButtonElement | null;
+    const msg = document.getElementById('vp-msg');
+    const overlay = document.getElementById('vp-overlay');
+    const fechar = document.getElementById('vp-fechar');
+    const sair = document.getElementById('vp-sair');
+    const elTotal = document.getElementById('vp-total');
+    const elHoje = document.getElementById('vp-hoje');
+    const elPaises = document.getElementById('vp-paises');
+    const elMapa = document.getElementById('vp-mapa');
+    const elLista = document.getElementById('vp-lista');
+    const CHAVE = 'vp-pass';
+
+    const estilos = getComputedStyle(raiz);
+    const cor1 = (estilos.getPropertyValue('--vp-c1') || '#39ff14').trim();
+    const cor2 = (estilos.getPropertyValue('--vp-c2') || '#00e5ff').trim();
+
+    let mapa: any = null;
+    let camada: any = null;
+    let leafletPromessa: Promise<any> | null = null;
+
+    function mostrarErro(texto: string, ok?: boolean) {
+      if (!msg) return;
+      msg.textContent = texto || '';
+      msg.classList.toggle('ok', !!ok);
+    }
+
+    function carregarLeaflet(): Promise<any> {
+      const w = window as any;
+      if (w.L) return Promise.resolve(w.L);
+      if (leafletPromessa) return leafletPromessa;
+      leafletPromessa = new Promise((resolve, reject) => {
+        if (!document.querySelector('link[data-vp-leaflet]')) {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          css.setAttribute('data-vp-leaflet', '1');
+          document.head.appendChild(css);
+        }
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        s.async = true;
+        s.setAttribute('data-vp-leaflet', '1');
+        s.onload = () => resolve((window as any).L);
+        s.onerror = () => {
+          leafletPromessa = null;
+          reject(new Error('mapa'));
+        };
+        document.head.appendChild(s);
+      });
+      return leafletPromessa;
+    }
+
+    function bandeira(cc: string) {
+      if (!/^[A-Z]{2}$/.test(cc)) return '🌐';
+      return cc.replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+    }
+
+    function nomePais(cc: string) {
+      if (cc === 'XX' || cc === 'T1') return 'Desconhecido';
+      const g = (paisesGeo as any)[cc];
+      return g ? g.n : cc;
+    }
+
+    function pintarLista(paises: { pais: string; n: number }[]) {
+      if (!elLista) return;
+      elLista.innerHTML = '';
+      if (!paises.length) {
+        const li = document.createElement('li');
+        li.textContent = 'Ainda não há visitas.';
+        elLista.appendChild(li);
+        return;
+      }
+      paises.forEach((p) => {
+        const li = document.createElement('li');
+        const esq = document.createElement('span');
+        const band = document.createElement('span');
+        band.className = 'vp-bandeira';
+        band.textContent = bandeira(p.pais) + ' ';
+        const nomeEl = document.createElement('span');
+        nomeEl.textContent = nomePais(p.pais);
+        esq.appendChild(band);
+        esq.appendChild(nomeEl);
+        const dir = document.createElement('span');
+        dir.className = 'vp-n';
+        dir.textContent = Number(p.n).toLocaleString('pt-PT');
+        li.appendChild(esq);
+        li.appendChild(dir);
+        elLista.appendChild(li);
+      });
+    }
+
+    async function pintarMapa(paises: { pais: string; n: number }[]) {
+      if (!elMapa) return;
+      try {
+        const L = await carregarLeaflet();
+        if (!mapa) {
+          mapa = L.map(elMapa, {
+            minZoom: 2,
+            maxZoom: 6,
+            worldCopyJump: true,
+            scrollWheelZoom: false,
+          }).setView([24, 0], 2);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap',
+          }).addTo(mapa);
+          camada = L.layerGroup().addTo(mapa);
+        }
+        camada.clearLayers();
+        let maxN = 1;
+        paises.forEach((p) => {
+          if (p.n > maxN) maxN = p.n;
+        });
+        paises.forEach((p) => {
+          const g = (paisesGeo as any)[p.pais];
+          if (!g) return;
+          const r = 5 + Math.sqrt(p.n / maxN) * 20;
+          const m = L.circleMarker([g.lat, g.lon], {
+            radius: r,
+            color: cor2,
+            weight: 2,
+            fillColor: cor1,
+            fillOpacity: 0.5,
+            opacity: 0.95,
+          });
+          m.bindTooltip(g.n + ': ' + p.n, { sticky: true });
+          m.addTo(camada);
+        });
+        setTimeout(() => {
+          if (mapa) mapa.invalidateSize();
+        }, 80);
+      } catch (e) {
+        elMapa.innerHTML =
+          '<p style="padding:1rem;margin:0;color:#9fb0c8;font-size:.85rem;">Não foi possível carregar o mapa agora.</p>';
+      }
+    }
+
+    function abrirPainel(dados: any) {
+      if (!overlay) return;
+      if (elTotal) elTotal.textContent = Number(dados.total || 0).toLocaleString('pt-PT');
+      if (elHoje) elHoje.textContent = Number(dados.hoje || 0).toLocaleString('pt-PT');
+      const paises = Array.isArray(dados.paises) ? dados.paises : [];
+      if (elPaises) elPaises.textContent = String(paises.filter((p: any) => p.n > 0).length);
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      pintarLista(paises);
+      pintarMapa(paises);
+    }
+
+    function fecharPainel() {
+      if (!overlay) return;
+      overlay.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    async function pedirEstatisticas(password: string) {
+      const r = await fetch('/api/estatisticas', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      let dados: any = null;
+      try {
+        dados = await r.json();
+      } catch (e) {}
+      if (!r.ok) {
+        const err: any = new Error((dados && dados.erro) || 'Não foi possível entrar. Tenta outra vez.');
+        err.status = r.status;
+        throw err;
+      }
+      return dados;
+    }
+
+    if (form && input && btn) {
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const password = input.value;
+        if (!password) return;
+        btn.disabled = true;
+        mostrarErro('');
+        try {
+          const dados = await pedirEstatisticas(password);
+          try {
+            sessionStorage.setItem(CHAVE, password);
+          } catch (e) {}
+          mostrarErro('Sessão iniciada.', true);
+          abrirPainel(dados);
+        } catch (e: any) {
+          mostrarErro(e && e.message ? e.message : 'Password incorrecta.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    if (fechar) fechar.addEventListener('click', fecharPainel);
+    if (overlay) {
+      overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) fecharPainel();
+      });
+    }
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && overlay && !overlay.hidden) fecharPainel();
+    });
+    if (sair && input) {
+      sair.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem(CHAVE);
+        } catch (e) {}
+        input.value = '';
+        fecharPainel();
+        mostrarErro('Sessão terminada.', true);
+      });
+    }
+
+    try {
+      const guardada = sessionStorage.getItem(CHAVE);
+      if (guardada) {
+        pedirEstatisticas(guardada)
+          .then((dados) => {
+            mostrarErro('Sessão iniciada.', true);
+            abrirPainel(dados);
+          })
+          .catch(() => {
+            sessionStorage.removeItem(CHAVE);
+          });
+      }
+    } catch (e) {}
+  }
+</script>

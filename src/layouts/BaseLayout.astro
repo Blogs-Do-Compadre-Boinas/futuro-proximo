@@ -17,6 +17,7 @@ interface Props {
   modifiedTime?: Date;
   languageLinks?: Partial<Record<Lang, string>>;
   alternates?: { lang: string; href: string }[];
+  semTracking?: boolean;
 }
 
 const {
@@ -29,6 +30,7 @@ const {
   modifiedTime,
   languageLinks,
   alternates,
+  semTracking = false,
 } = Astro.props;
 const strings = t(lang);
 ---
@@ -38,6 +40,7 @@ const strings = t(lang);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {semTracking && <meta name="robots" content="noindex, nofollow" />}
     <Seo
       title={title}
       description={description}
@@ -67,5 +70,15 @@ const strings = t(lang);
     <main id="main-content"><slot /></main>
     <Footer lang={lang} />
     <MusicPlayer faixas={faixas} blog="futuro-proximo" nome="Futuro Próximo" cor1="#00e5ff" cor2="#8b5cf6" />
+    {!semTracking && (
+      <script is:inline>
+        (function () {
+          try {
+            if (location.pathname.indexOf('/estatisticas') === 0) return;
+            fetch('/api/visita', { method: 'POST', keepalive: true }).catch(function () {});
+          } catch (e) {}
+        })();
+      </script>
+    )}
   </body>
 </html>

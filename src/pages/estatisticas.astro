@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VisitasPrivadas from '../components/VisitasPrivadas.astro';
+
+const nome = 'Futuro Próximo';
+---
+
+<BaseLayout
+  lang="pt"
+  title={`Área privada — ${nome}`}
+  description="Área privada com o contador de visitas e o mapa dos países de onde vêm os leitores."
+  semTracking={true}
+>
+  <section class="container-page py-16">
+    <p class="kicker">Acesso restrito</p>
+    <h1 class="display mt-2 text-4xl">Área privada</h1>
+    <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+      Escreve a password para ver as visitas até agora e o mapa dos países de onde vêm os leitores deste blog.
+    </p>
+    <VisitasPrivadas blog="futuro-proximo" nome={nome} cor1="#00e5ff" cor2="#8b5cf6" />
+  </section>
+</BaseLayout>

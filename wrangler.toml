@@ -1,0 +1,8 @@
+name = "futuro-proximo"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "compadre-visitas"
+database_id = "ae741c40-fa9e-4d21-bee9-1a3833a84ba0"
