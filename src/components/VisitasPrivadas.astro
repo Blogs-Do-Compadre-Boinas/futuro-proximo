@@ -24,6 +24,31 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
       <button class="vp-btn" id="vp-btn" type="submit">Entrar</button>
     </div>
     <p class="vp-msg" id="vp-msg" role="alert" aria-live="polite"></p>
+    <button type="button" class="vp-link" id="vp-esqueci">Esqueci-me da password</button>
+  </form>
+
+  <form class="vp-form" id="vp-form-recup" autocomplete="off" hidden>
+    <p class="vp-label">Definir nova password</p>
+    <div class="vp-col">
+      <input
+        class="vp-input"
+        id="vp-nova-recup"
+        type="password"
+        required
+        minlength="8"
+        placeholder="Nova password (mínimo 8 caracteres)"
+      />
+      <input
+        class="vp-input"
+        id="vp-nova-recup2"
+        type="password"
+        required
+        minlength="8"
+        placeholder="Repete a nova password"
+      />
+      <button class="vp-btn" id="vp-recup-btn" type="submit">Definir nova password</button>
+    </div>
+    <p class="vp-msg" id="vp-recup-msg" role="alert" aria-live="polite"></p>
   </form>
 
   <div class="vp-overlay" id="vp-overlay" hidden>
@@ -49,8 +74,39 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
       <ul class="vp-lista" id="vp-lista"></ul>
       <div class="vp-fundo">
         <p>Contagem sem cookies. O país vem da ligação à Internet (Cloudflare).</p>
-        <button type="button" class="vp-sair" id="vp-sair">Sair</button>
+        <div class="vp-acoes">
+          <button type="button" class="vp-sair" id="vp-mudar">Mudar password</button>
+          <button type="button" class="vp-sair" id="vp-sair">Sair</button>
+        </div>
       </div>
+
+      <form class="vp-mudar-form" id="vp-mudar-form" autocomplete="off" hidden>
+        <p class="vp-mudar-titulo">Mudar password</p>
+        <div class="vp-col">
+          <input class="vp-input" id="vp-atual" type="password" required placeholder="Password actual" />
+          <input
+            class="vp-input"
+            id="vp-nova"
+            type="password"
+            required
+            minlength="8"
+            placeholder="Nova password (mínimo 8 caracteres)"
+          />
+          <input
+            class="vp-input"
+            id="vp-nova2"
+            type="password"
+            required
+            minlength="8"
+            placeholder="Repete a nova password"
+          />
+        </div>
+        <div class="vp-acoes">
+          <button class="vp-btn" id="vp-mudar-btn" type="submit">Guardar password</button>
+          <button type="button" class="vp-sair" id="vp-mudar-cancelar">Cancelar</button>
+        </div>
+        <p class="vp-msg" id="vp-mudar-msg" role="alert" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 </div>
@@ -60,6 +116,9 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
     --vp-c1: #39ff14;
     --vp-c2: #00e5ff;
     margin-top: 2rem;
+  }
+  .vp-raiz [hidden] {
+    display: none !important;
   }
   .vp-form {
     max-width: 440px;
@@ -71,6 +130,7 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
   }
   .vp-label {
     display: block;
+    margin: 0;
     font-size: 0.72rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -79,6 +139,12 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
   }
   .vp-row {
     display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .vp-col {
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
     margin-top: 0.5rem;
   }
@@ -119,6 +185,19 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
   .vp-msg.ok {
     color: #067647;
   }
+  .vp-link {
+    margin-top: 0.2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6b7280;
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .vp-link:hover {
+    color: #111827;
+  }
 
   .vp-overlay {
     position: fixed;
@@ -131,9 +210,6 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
     align-items: center;
     justify-content: center;
     padding: 1rem;
-  }
-  .vp-overlay[hidden] {
-    display: none;
   }
   .vp-modal {
     position: relative;
@@ -263,6 +339,11 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
   .vp-fundo p {
     margin: 0;
   }
+  .vp-acoes {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
   .vp-sair {
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: transparent;
@@ -272,6 +353,31 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
     font-size: 0.75rem;
     cursor: pointer;
     white-space: nowrap;
+  }
+  .vp-mudar-form {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .vp-mudar-titulo {
+    margin: 0 0 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #e8eefc;
+  }
+  .vp-mudar-form .vp-input {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #e8eefc;
+  }
+  .vp-mudar-form .vp-input::placeholder {
+    color: #7f8ea6;
+  }
+  .vp-mudar-form .vp-msg {
+    color: #ff8a8a;
+  }
+  .vp-mudar-form .vp-msg.ok {
+    color: #7dffb2;
   }
   @media (max-width: 520px) {
     .vp-mapa {
@@ -303,6 +409,21 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
     const elLista = document.getElementById('vp-lista');
     const CHAVE = 'vp-pass';
 
+    const esqueci = document.getElementById('vp-esqueci') as HTMLButtonElement | null;
+    const formRecup = document.getElementById('vp-form-recup') as HTMLFormElement | null;
+    const novaRecup = document.getElementById('vp-nova-recup') as HTMLInputElement | null;
+    const novaRecup2 = document.getElementById('vp-nova-recup2') as HTMLInputElement | null;
+    const btnRecup = document.getElementById('vp-recup-btn') as HTMLButtonElement | null;
+    const msgRecup = document.getElementById('vp-recup-msg');
+
+    const mudar = document.getElementById('vp-mudar') as HTMLButtonElement | null;
+    const formMudar = document.getElementById('vp-mudar-form') as HTMLFormElement | null;
+    const atualEl = document.getElementById('vp-atual') as HTMLInputElement | null;
+    const novaEl = document.getElementById('vp-nova') as HTMLInputElement | null;
+    const nova2El = document.getElementById('vp-nova2') as HTMLInputElement | null;
+    const mudarMsg = document.getElementById('vp-mudar-msg');
+    const mudarCancelar = document.getElementById('vp-mudar-cancelar') as HTMLButtonElement | null;
+
     const estilos = getComputedStyle(raiz);
     const cor1 = (estilos.getPropertyValue('--vp-c1') || '#39ff14').trim();
     const cor2 = (estilos.getPropertyValue('--vp-c2') || '#00e5ff').trim();
@@ -310,11 +431,16 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
     let mapa: any = null;
     let camada: any = null;
     let leafletPromessa: Promise<any> | null = null;
+    let tokenRecuperacao: string | null = null;
+
+    function mostrarEm(el: Element | null, texto: string, ok?: boolean) {
+      if (!el) return;
+      el.textContent = texto || '';
+      el.classList.toggle('ok', !!ok);
+    }
 
     function mostrarErro(texto: string, ok?: boolean) {
-      if (!msg) return;
-      msg.textContent = texto || '';
-      msg.classList.toggle('ok', !!ok);
+      mostrarEm(msg, texto, ok);
     }
 
     function carregarLeaflet(): Promise<any> {
@@ -444,6 +570,7 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
       if (!overlay) return;
       overlay.hidden = true;
       document.body.style.overflow = '';
+      if (formMudar) formMudar.hidden = true;
     }
 
     async function pedirEstatisticas(password: string) {
@@ -464,6 +591,25 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
       return dados;
     }
 
+    async function pedirJson(url: string, corpo: any) {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(corpo || {}),
+      });
+      let dados: any = null;
+      try {
+        dados = await r.json();
+      } catch (e) {}
+      if (!r.ok) {
+        const err: any = new Error((dados && dados.erro) || 'Não foi possível concluir. Tenta outra vez.');
+        err.status = r.status;
+        throw err;
+      }
+      return dados;
+    }
+
+    // --- Login ---
     if (form && input && btn) {
       form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -482,6 +628,106 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
           mostrarErro(e && e.message ? e.message : 'Password incorrecta.');
         } finally {
           btn.disabled = false;
+        }
+      });
+    }
+
+    // --- Esqueci-me da password ---
+    if (esqueci) {
+      esqueci.addEventListener('click', async () => {
+        esqueci.disabled = true;
+        mostrarErro('A pedir o link de recuperação...');
+        try {
+          const dados = await pedirJson('/api/recuperar', {});
+          mostrarErro(
+            (dados && dados.mensagem) || 'Enviámos um link para blogscompadreboinas@gmail.com. O link vale 20 minutos.',
+            true
+          );
+        } catch (e: any) {
+          mostrarErro(e && e.message ? e.message : 'Não foi possível pedir a recuperação.');
+        } finally {
+          esqueci.disabled = false;
+        }
+      });
+    }
+
+    // --- Definir nova password (link do email) ---
+    if (formRecup && novaRecup && novaRecup2 && btnRecup) {
+      formRecup.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (novaRecup.value.length < 8) {
+          mostrarEm(msgRecup, 'A nova password deve ter pelo menos 8 caracteres.');
+          return;
+        }
+        if (novaRecup.value !== novaRecup2.value) {
+          mostrarEm(msgRecup, 'As passwords não coincidem.');
+          return;
+        }
+        if (!tokenRecuperacao) {
+          mostrarEm(msgRecup, 'Link inválido. Pede um novo link.');
+          return;
+        }
+        btnRecup.disabled = true;
+        mostrarEm(msgRecup, '');
+        try {
+          const dados = await pedirJson('/api/password', { token: tokenRecuperacao, nova: novaRecup.value });
+          tokenRecuperacao = null;
+          try {
+            history.replaceState(null, '', location.pathname);
+          } catch (e) {}
+          formRecup.hidden = true;
+          novaRecup.value = '';
+          novaRecup2.value = '';
+          if (form) form.hidden = false;
+          mostrarErro((dados && dados.mensagem) || 'Password alterada. Entra com a nova password.', true);
+          if (input) input.focus();
+        } catch (e: any) {
+          mostrarEm(msgRecup, e && e.message ? e.message : 'Não foi possível guardar a password.');
+        } finally {
+          btnRecup.disabled = false;
+        }
+      });
+    }
+
+    // --- Mudar password (dentro do popup) ---
+    if (mudar && formMudar && atualEl && novaEl && nova2El) {
+      mudar.addEventListener('click', () => {
+        formMudar.hidden = !formMudar.hidden;
+        mostrarEm(mudarMsg, '');
+        if (!formMudar.hidden) atualEl.focus();
+      });
+    }
+    if (mudarCancelar && formMudar) {
+      mudarCancelar.addEventListener('click', () => {
+        formMudar.hidden = true;
+        mostrarEm(mudarMsg, '');
+      });
+    }
+    if (formMudar && atualEl && novaEl && nova2El) {
+      formMudar.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const atual = atualEl.value;
+        const nova = novaEl.value;
+        if (nova.length < 8) {
+          mostrarEm(mudarMsg, 'A nova password deve ter pelo menos 8 caracteres.');
+          return;
+        }
+        if (nova !== nova2El.value) {
+          mostrarEm(mudarMsg, 'As passwords não coincidem.');
+          return;
+        }
+        mostrarEm(mudarMsg, '');
+        try {
+          const dados = await pedirJson('/api/password', { atual, nova });
+          try {
+            sessionStorage.setItem(CHAVE, nova);
+          } catch (e) {}
+          atualEl.value = '';
+          novaEl.value = '';
+          nova2El.value = '';
+          mostrarEm(mudarMsg, (dados && dados.mensagem) || 'Password alterada.', true);
+        } catch (e: any) {
+          mostrarEm(mudarMsg, e && e.message ? e.message : 'Não foi possível mudar a password.');
         }
       });
     }
@@ -506,17 +752,27 @@ const { blog, nome, cor1 = '#39ff14', cor2 = '#00e5ff' } = Astro.props;
       });
     }
 
+    // --- Abrir com link de recuperacao (?recuperar=...) ---
     try {
-      const guardada = sessionStorage.getItem(CHAVE);
-      if (guardada) {
-        pedirEstatisticas(guardada)
-          .then((dados) => {
-            mostrarErro('Sessão iniciada.', true);
-            abrirPainel(dados);
-          })
-          .catch(() => {
-            sessionStorage.removeItem(CHAVE);
-          });
+      const params = new URLSearchParams(location.search);
+      const token = params.get('recuperar');
+      if (token && formRecup) {
+        tokenRecuperacao = token;
+        if (form) form.hidden = true;
+        formRecup.hidden = false;
+        if (novaRecup) novaRecup.focus();
+      } else {
+        const guardada = sessionStorage.getItem(CHAVE);
+        if (guardada) {
+          pedirEstatisticas(guardada)
+            .then((dados) => {
+              mostrarErro('Sessão iniciada.', true);
+              abrirPainel(dados);
+            })
+            .catch(() => {
+              sessionStorage.removeItem(CHAVE);
+            });
+        }
       }
     } catch (e) {}
   }

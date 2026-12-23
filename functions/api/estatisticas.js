@@ -1,12 +1,11 @@
 // POST /api/estatisticas — devolve total de visitas e visitas por pais.
-// Requer a password da area privada (secret ESTATISTICAS_PASSWORD no Cloudflare Pages).
-import { json, iguais } from './_util.js';
+// Requer a password da area privada (hash na D1 ou secret ESTATISTICAS_PASSWORD).
+import { json, verificarAcesso, existeAcesso } from './_util.js';
 
 const BLOG = 'futuro-proximo';
 
 export async function onRequestPost({ request, env }) {
-  const esperada = (env && env.ESTATISTICAS_PASSWORD) || '';
-  if (!esperada) {
+  if (!(await existeAcesso(env, BLOG))) {
     return json({ erro: 'Area privada nao configurada.' }, 503);
   }
 
@@ -16,7 +15,7 @@ export async function onRequestPost({ request, env }) {
     password = String((body && body.password) || '');
   } catch (e) {}
 
-  if (!password || !(await iguais(password, esperada))) {
+  if (!password || !(await verificarAcesso(env, BLOG, password))) {
     return json({ erro: 'Password incorrecta.' }, 401);
   }
 
